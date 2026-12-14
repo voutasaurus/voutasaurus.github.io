@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Cryptography">
+	<meta name="author" content="Anthony Voutas">
+
+	<link rel="apple-touch-icon" sizes="57x57" href="/favicons/apple-icon-57x57.png">
+	<link rel="apple-touch-icon" sizes="60x60" href="/favicons/apple-icon-60x60.png">
+	<link rel="apple-touch-icon" sizes="72x72" href="/favicons/apple-icon-72x72.png">
+	<link rel="apple-touch-icon" sizes="76x76" href="/favicons/apple-icon-76x76.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="/favicons/apple-icon-114x114.png">
+	<link rel="apple-touch-icon" sizes="120x120" href="/favicons/apple-icon-120x120.png">
+	<link rel="apple-touch-icon" sizes="144x144" href="/favicons/apple-icon-144x144.png">
+	<link rel="apple-touch-icon" sizes="152x152" href="/favicons/apple-icon-152x152.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="192x192"  href="/favicons/android-icon-192x192.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="96x96" href="/favicons/favicon-96x96.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png">
+	<link rel="manifest" href="/manifest.json">
+
+	<meta name="msapplication-TileColor" content="#ffffff">
+	<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+	<meta name="theme-color" content="#ffffff">
+
+	<meta name="application-name" content="Cryptography"/>
+	<meta property="og:title" content="Cryptography" />
+	<meta property="og:description" content="Cryptography" />
+
+	<title>Cryptography</title>
+	<link rel="stylesheet" type="text/css" href="/css/resume.css">
+	<link rel="stylesheet" type="text/css" href="/css/bootstrap.min.css">
+</head>
+
+<body>
+
+	<div class="container">
+	<div class="blogpost">
+
+	<h1 class="blogheader">Cryptography</h1>
+
+    <p>
+        Authors Note: I initially wrote this in a chat to a friend, and another
+        friend asked what I was doing and I said as a joke "writing an essay in
+        chat" and then when I finished I thought to myself, oh maybe it is an
+        essay. What follows is a distillation of my thoughts on the current
+        state of cryptography in December 2026 with a general audience in mind,
+        based on my math and computer science degree and experience working in
+        cryptographic adjacent roles in tech for over a decade.
+    </p>
+
+    <p>
+        Encryption fundamentally is a collection of tools and techniques to
+        protect information from being stolen or corrupted or faked by
+        unauthorised parties (the bad guys) while making it available to
+        authorised parties (the good guys).
+    </p>
+
+	<p>
+        There are different kinds of encryption, the major ones being:
+        obfuscation, one time pads, block ciphers, and public key. These kinds
+        of encryption are used for several different applications within
+        computer systems mostly: authentication, privacy, message integrity,
+        and nonrepudiation.
+	</p>
+
+    <p>
+        Obfuscation is hiding a secret message in another unrelated and more
+        innocuous looking message. An example of this is steganography where a
+        secret message is hidden in the least significant bits of a pixel map
+        image in such a way that it doesn't really change what the image looks
+        like. Obfuscation is the idea that if you know where to look you can
+        read the message, but most people don't know where to look. It's not
+        used very commonly these days except in spy novels*, but it's
+        <a href="https://en.wikipedia.org/wiki/Steganography">fun</a>.
+    </p>
+
+    <p>
+        (* I was just reminded that this is also used by printers to mark
+        printed pages with barely visible tracking information for forensics
+        purposes, so if you print something just know that document has your
+        digital fingerprints on it)
+    </p>
+
+    <p>
+        One time pads are cipher systems where the key for the cipher is the
+        same length as the message and each message has its own disposable key.
+        This kind of encryption is unbreakable mathematically but requires the
+        two communicating parties to preshare a large number of random keys. So
+        it's a huge amount of upfront coordination and you have to have an
+        out-of-band way to know when the other party has been compromised. This
+        is what "numbers stations" use, very much modern spy stuff.
+    </p>
+
+    <p>
+        An aside: what's a cipher? In short it's a way of taking a readable
+        message and turning it into something that can't be read unless you
+        know a particular key, ideally a key that's hard to guess. To see what
+        I mean it is probably easiest to give an example here. The simplest
+        example of a cipher is a Caesar Cipher. In a Caesar Cipher the key is a
+        number between 0 and 25, and the method is: for every letter your
+        original message, add the key to it, wrapping around so that Z+1 is A,
+        and so on. Use that new letter in your encrypted message instead of the
+        original letter. So if the message was "leave now" and the key was 11,
+        the encrypted message would be "wplgp yzh". This isn't a very secure
+        cipher but it illustrates the mechanical point that the message is
+        split into parts (in this case letter by letter) and each part is
+        substituted with an encrypted part which is the same size using some
+        method that incorporates a key. A one time pad is sort of like having a
+        different key for each letter of your message, that's what makes it
+        such a strong form of encryption.
+    </p>
+
+    <p>
+        Block ciphers are similar (in principle) to one time pads but use a
+        fixed length reusable key. The length of the key is related to the
+        length of the block. A message is broken into blocks of a fixed length
+        and each is encrypted with the same key. The actual method of using
+        that key depends on the specific implementation and there are many.
+        In any case since the key is reused, compromising that key compromises
+        all of the blocks encrypted with that key. Without having the key it's
+        very hard to figure out, but there are some attacks both in theory and
+        practically on this kind of encryption because when you use the same
+        key over and over again certain patterns can emerge. Which means some
+        older block ciphers are now considered to be insecure to use. Modern
+        ones are considered secure though. This method does require the two
+        communicating parties to share a key in advance.
+    </p>
+
+    <p>
+        Public key cryptography is where things get mathematically interesting
+        (in my opinion). The basis of public key cryptography is that each
+        party in the system generates a pair of keys, a public key and a
+        private key, in such a way that the two are mathematically related such
+        that messages encrypted with the public key can be decrypted with the
+        private key and vice versa, but calculating the private key from the
+        public key is in theory computationally infeasible (i.e. would take a
+        computer bigger than the universe longer than the age of the universe).
+        The kicker is that those infeasibility results are not proven
+        mathematically, they're just based on "the smartest people in the world
+        tried really hard to find a way to break this and couldn't do it". Even
+        so the existence of these algebraic relationships is itself fascinating
+        mathematically, it's really cool math. Our current public key
+        cryptography falls into three different mathematical categories: prime
+        numbers, elliptic curves, and lattices.
+    </p>
+
+    <p>
+        The cryptography based on prime numbers is based on the idea that it's
+        very easy to multiply two large prime numbers together, and incredibly
+        difficult to factor the product if you don't already know the two
+        primes.
+    </p>
+
+    <p>
+        The elliptic curve cryptography is based on the difficulty of the
+        "discrete log problem" in an elliptic curve group, which is an
+        algebraic system that's different to the normal number system. I
+        probably won't try to explain algebraic group theory here because that
+        would be an even longer explanation but it's one of my favourite
+        concepts from abstract mathematics and suffice it to say that the
+        algebra behind the multiplication of integers shows up in many many
+        places that don't look anything like normal numbers, for instance the
+        rotational symmetries of 3d objects, i.e. rotations can be "multiplied
+        together" to get another rotation and then you can do algebra with them
+        in a similar kind of way that you can do algebra with regular numbers.
+    </p>
+
+    <p>
+        If you're interested to learn about group theory this is probably the
+        best intro to it on the internet: 3Blue1Brown's Group theory,
+        abstraction, and the 196,883-dimensional monster
+        <a href="https://www.youtube.com/watch?v=mH0oCDa74tE">(Youtube video)</a>
+    </p>
+
+    <p>
+        The lattice based crypto is a similar sort of result from abstract
+        algebra but uses different algrebraic structures (lattices) and
+        problems like the "shortest vector problem" where it's easy to compute
+        the problem from the solution and hard to compute the solution from the
+        problem.
+    </p>
+
+    <p>
+        But again, all of these problems are assumed to be hard on the basis
+        that the best computer scientists and mathematicians have spent decades
+        studying them and haven't found an easy way to solve them.
+    </p>
+
+    <p>
+        If you had a perfect mathematician, an oracle, they could tell you
+        exactly how hard these problems are. To be clear there are cases where
+        we know for sure exactly how hard a problem is. For instance sorting a
+        list of numbers. That's a problem where we have a mathematical proof
+        that no matter how good you are at math we can make a list of length N
+        that takes you on the order of Nlog(N) time to sort, nobody can solve
+        that problem in general with an order N time method.
+    </p>
+
+    <p>
+        If you don't know what "order N time" or "order Nlog(N) time" means,
+        this is how computer scientists talk about the computational difficulty
+        of different problems. We find the most efficient method for solving
+        that problem, and then we look at how many mathematical operations that
+        method requires us to do as a function of the size of the problem. For
+        example, a list of size 10 and a list of size 10,000,000 would not take
+        the same time to sort, but if we say the list is of size N we can say
+        it takes about Nlog(N) mathematical operations to sort using the most
+        effiicent method, while a naive method might use N² mathematical
+        operations.
+    </p>
+
+    <p>
+        It would be good to know in this way exactly how hard the problems that
+        we rely on for cryptography are!
+    </p>
+
+    <p>
+        When it comes to use cases again the main ones are: authentication,
+        privacy, message integrity, and nonrepudiation.
+    </p>
+
+    <p>
+        Authentication is what systems use to prove a request is authentically
+        from you or not. It's what is used to tell you that this is Anthony's
+        essay you're reading right now, and not some other random person
+        pretending to be me. That's kind of important!
+    </p>
+
+    <p>
+        In large part authentication relies on public key cryptography.
+    </p>
+
+    <p>
+        Privacy: storing secrets and sending secrets. Largely this relies on
+        block ciphers, but the key for that cipher is itself typically shared
+        or negotiated via public key cryptography.
+    </p>
+
+    <p>
+        Message integrity is the question of whether a message was changed at
+        some point between the sender and recipient. This typically uses either
+        block ciphers or public key cryptography combined with another math
+        trick called hashing.
+    </p>
+
+    <p>
+        Non-repudiation is the idea that once you sign a contract you can't
+        later say you didn't sign it. We want to have proof you signed it
+        basically. In a digital context this is mostly achieved by a
+        combination of message integrity and authentication.
+    </p>
+
+    <p>
+        In summary many of the major security features of computers are reliant
+        on public key cryptography. The infrastructure for this was not very
+        robust in the 90s and it's really only the past 20 years that we've had
+        solid foundations for this, which has enabled all sorts of things to be
+        more secure like cloud storage, digital signing, social networking
+        where you actually know who you're talking to, encrypted messaging,
+        online banking, etc. It's the technical foundation of trust for all of
+        these things. And it currently depends on mathematics that we haven't
+        fully resolved. And we just invented a machine that can seemingly do
+        mathematics that humans cannot. So I am concerned. This is Prometheus
+        stealing fire from the gods... maybe.
+    </p>
+
+    <p>
+        Even so, I am optimistic about us nerds sorting this out. There are
+        still more smart people and resources on the side of "encryption needs
+        to keep working" than there are on the other side.
+    </p>
+
+    <p>
+        I am preparing for a disaster but only in the normal way I think a
+        responsible adult would be prepared for any disaster, by having fresh
+        water and batteries and canned food and stuff like that. I have thought
+        a great deal about this and I am not in a panic about it and I don't
+        think you should be either.
+    </p>
+
+    <p>
+        I do want to caution that this concern is entirely separate to the
+        concern about cybersecurity generally, which is currently in shambles
+        for entirely different reasons which just also happen to be caused by
+        AI. That's a topic for a different essay!
+    </p>
+
+	<p>
+		Standard disclaimer that if I got anything technically wrong here that's totally my fault and not anybody else's.
+	</p>
+
+	</div>
+	</div>
+
+</body>
+</html>
